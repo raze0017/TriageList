@@ -1,0 +1,89 @@
+<div class="min-h-screen bg-[#F8FAFC] text-[#334155] flex items-center">
+  <div class="animate-fade-up max-w-3xl mx-auto px-6 w-full">
+    <app-navbar />
+
+    <h2
+      class="animate-fade-up text-4xl font-semibold leading-tight mb-6"
+      style="animation-delay: 0.2s"
+    >
+      Resume triage, simplified.
+    </h2>
+
+    <p
+      class="animate-fade-in text-lg text-[#64748B] mb-12 max-w-xl"
+      style="animation-delay: 0.35s"
+    >
+      Extract structured signals from applications and prioritize candidates transparently. Built
+      for real HR workflows.
+    </p>
+
+    @if (contributors().length > 0) {
+      <div class="animate-fade-in mb-16">
+        <h3 class="text-sm font-semibold tracking-wider text-[#0284C7] uppercase mb-6 flex">
+          @for (char of titleLetters; track $index) {
+            <span
+              class="animate-letter-in inline-block"
+              [style.animation-delay]="$index * 0.06 + 's'"
+            >
+              {{ char }}
+            </span>
+          }
+        </h3>
+
+        <div class="flex items-center gap-2">
+          @for (contributor of contributors(); track contributor.id) {
+            <a
+              [href]="contributor.html_url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="animate-avatar-in"
+              [style.animation-delay]="0.3 + $index * 0.1 + 's'"
+            >
+              <img
+                [src]="contributor.avatar_url"
+                [alt]="contributor.login"
+                width="42"
+                height="42"
+                class="rounded-full border border-slate-200"
+              />
+            </a>
+          }
+        </div>
+      </div>
+    }
+
+    <div class="bg-white p-8 rounded-2xl border border-slate-200 transition-all duration-300">
+      @if (!submitted()) {
+        <div class="animate-fade-up" style="animation-duration: 0.3s">
+          <p class="text-sm text-[#64748B] mb-5">Get early access when we launch.</p>
+
+          <form (ngSubmit)="handleSubmit()" class="flex flex-col sm:flex-row gap-3">
+            <input
+              type="email"
+              required
+              aria-label="Email address"
+              [formControl]="emailControl"
+              placeholder="Enter your email"
+              class="flex-1 px-4 py-3 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0284C7]"
+            />
+
+            <button
+              type="submit"
+              class="px-6 py-3 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white font-medium active:scale-[0.97] transition"
+            >
+              Request Access
+            </button>
+          </form>
+        </div>
+      } @else {
+        <div class="animate-scale-in text-center">
+          <div class="text-gray-600 font-medium text-lg">Early access request received</div>
+        </div>
+      }
+    </div>
+
+    <p class="animate-fade-in mt-8 text-sm text-[#64748B]" style="animation-delay: 0.6s">
+      Human judgment stays in control. No automated hiring decisions.
+    </p>
+  </div>
+</div>

@@ -1,0 +1,162 @@
+<ng-template #navLinks let-mobile="mobile">
+  <nav aria-label="Admin navigation" class="flex flex-col gap-2 p-4">
+    @for (item of navItems; track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive
+        #rla="routerLinkActive"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="mobile && closeMobileMenu()"
+        [class]="
+          rla.isActive
+            ? 'flex items-center justify-between px-4 py-3 rounded-xl transition duration-200 group bg-[#0284C7] text-white shadow-md shadow-sky-100'
+            : 'flex items-center justify-between px-4 py-3 rounded-xl transition duration-200 group text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+        "
+      >
+        <div class="flex items-center gap-3">
+          <svg
+            [lucideIcon]="item.icon"
+            [size]="20"
+            aria-hidden="true"
+            [class]="rla.isActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-600'"
+          ></svg>
+          <span class="font-medium">{{ item.name }}</span>
+        </div>
+        @if (rla.isActive) {
+          <svg lucideChevronRight [size]="16" aria-hidden="true"></svg>
+        }
+      </a>
+    }
+  </nav>
+</ng-template>
+
+<div class="min-h-screen bg-[#F8FAFC] flex font-sans">
+  <!-- Desktop Sidebar -->
+  <aside
+    class="hidden lg:flex flex-col w-72 bg-white border-r border-slate-200 fixed h-full shadow-sm z-50"
+  >
+    <div class="p-6 border-b border-slate-50">
+      <a routerLink="/admin/dashboard" class="flex items-center gap-2">
+        <div
+          class="w-8 h-8 bg-[#0284C7] rounded-lg flex items-center justify-center text-white font-bold"
+        >
+          T
+        </div>
+        <span class="text-xl font-bold text-slate-800 tracking-tight">TriageList</span>
+      </a>
+    </div>
+
+    <div class="flex-1 overflow-y-auto">
+      <ng-container *ngTemplateOutlet="navLinks; context: { mobile: false }" />
+    </div>
+
+    <div class="p-4 border-t border-slate-50">
+      <button
+        type="button"
+        (click)="handleLogout()"
+        [disabled]="isLoggingOut()"
+        class="w-full flex items-center gap-3 px-4 py-3 text-slate-500 hover:text-red-500 hover:bg-red-50 rounded-xl transition duration-200 disabled:opacity-50"
+      >
+        <svg lucideLogOut [size]="20" aria-hidden="true"></svg>
+        <span class="font-medium">{{ isLoggingOut() ? 'Signing out...' : 'Logout' }}</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobile Sidebar (Drawer) -->
+  @if (isMobileMenuOpen()) {
+    <button
+      type="button"
+      aria-label="Close navigation menu"
+      (click)="closeMobileMenu()"
+      class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[60] lg:hidden animate-backdrop-in cursor-default border-0 p-0"
+    ></button>
+
+    <aside
+      aria-label="Mobile navigation"
+      class="fixed inset-y-0 left-0 w-80 bg-white shadow-2xl z-[70] lg:hidden flex flex-col animate-drawer-in"
+    >
+      <div class="p-6 flex items-center justify-between border-b border-slate-50">
+        <a routerLink="/admin/dashboard" (click)="closeMobileMenu()" class="flex items-center gap-2">
+          <div
+            class="w-8 h-8 bg-[#0284C7] rounded-lg flex items-center justify-center text-white font-bold"
+          >
+            T
+          </div>
+          <span class="text-xl font-bold text-slate-800 tracking-tight">TriageList</span>
+        </a>
+        <button
+          type="button"
+          aria-label="Close navigation menu"
+          (click)="closeMobileMenu()"
+          class="p-2 hover:bg-slate-100 rounded-lg text-slate-400"
+        >
+          <svg lucideX [size]="24" aria-hidden="true"></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto">
+        <ng-container *ngTemplateOutlet="navLinks; context: { mobile: true }" />
+      </div>
+
+      <div class="p-6 border-t border-slate-50">
+        <button
+          type="button"
+          (click)="handleLogout()"
+          [disabled]="isLoggingOut()"
+          class="w-full flex items-center gap-3 px-4 py-3 text-red-500 bg-red-50 rounded-xl font-medium disabled:opacity-50"
+        >
+          <svg lucideLogOut [size]="20" aria-hidden="true"></svg>
+          <span>{{ isLoggingOut() ? 'Signing out...' : 'Logout' }}</span>
+        </button>
+      </div>
+    </aside>
+  }
+
+  <!-- Main Content -->
+  <div class="flex-1 lg:pl-72 flex flex-col min-h-screen">
+    <!-- Top Bar -->
+    <header
+      class="sticky top-0 z-40 h-16 bg-white/80 backdrop-blur-md border-b border-slate-200 px-4 flex items-center justify-between lg:px-8"
+    >
+      <div class="flex items-center gap-4">
+        <button
+          type="button"
+          aria-label="Open navigation menu"
+          [attr.aria-expanded]="isMobileMenuOpen()"
+          (click)="openMobileMenu()"
+          class="lg:hidden p-2 hover:bg-slate-100 rounded-lg text-slate-600"
+        >
+          <svg lucideMenu [size]="24" aria-hidden="true"></svg>
+        </button>
+        <div class="lg:hidden flex items-center gap-2">
+          <div
+            class="w-6 h-6 bg-[#0284C7] rounded flex items-center justify-center text-white text-xs font-bold font-sans"
+          >
+            T
+          </div>
+          <span class="text-lg font-bold text-slate-800 tracking-tight">TriageList</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex flex-col items-end mr-2">
+          <span class="text-sm font-semibold text-slate-700">Admin User</span>
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">
+            Full Access
+          </span>
+        </div>
+        <div
+          class="w-10 h-10 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-[#0284C7] font-bold shadow-inner"
+        >
+          AD
+        </div>
+      </div>
+    </header>
+
+    <!-- Content Area -->
+    <main class="flex-1 p-4 lg:p-8 max-w-7xl mx-auto w-full">
+      <router-outlet />
+    </main>
+  </div>
+</div>

@@ -11,8 +11,8 @@ Monorepo: ATS (Applicant Tracking System) with separate `frontend/` and `backend
 - ts-node-dev for hot-reload in dev
 
 **Frontend** (`frontend/`)
-- Next.js 16 (App Router), JavaScript (JSX)
-- Tailwind CSS 4, Framer Motion, Lucide React
+- Angular 22 (Standalone components, Zoneless, SSR via `@angular/ssr` + Express 5), TypeScript (strict)
+- Tailwind CSS 4, `@lucide/angular`, Vitest, `angular-eslint`
 
 ## Running Locally
 
@@ -36,8 +36,11 @@ npm run start    # node dist/index.js
 npm run test     # build + Node native test runner
 
 # Frontend
-npm run build    # Next.js production build
-npm run lint     # ESLint
+npm run dev      # Angular dev server on port 3000 (proxies /api/v1 → localhost:4000)
+npm run build    # Angular production browser + SSR build (dist/frontend/)
+npm run start:ssr # Run built SSR Express server (port 3000)
+npm run test     # Vitest unit tests (npx ng test --watch=false)
+npm run lint     # Angular ESLint
 ```
 
 ## Conventions
@@ -53,10 +56,11 @@ npm run lint     # ESLint
 - Constants: SCREAMING_SNAKE_CASE
 - DB: snake_case tables/columns mapped via Prisma `@map()`; TypeScript uses camelCase
 
-**Frontend** (App Router):
-- Route groups: `(public)/` and `(private)/` under `src/app/`
-- Components: PascalCase in `src/components/`
-- Path alias: `@/*` → `src/*`
+**Frontend** (Angular Standalone + SSR):
+- Core services/guards: `src/app/core/` (e.g., `core/auth/auth.service.ts`, `core/auth/auth.guards.ts`)
+- Shared UI components: `src/app/shared/components/` (kebab-case folders, selector prefix `app-`)
+- Feature routes/views: `src/app/features/` (`home/`, `login/`, `admin/`)
+- SSR routes & Express auth handlers: `src/app/app.routes.server.ts` and `src/server.ts`
 
 **API shape:**
 - Base path: `/api/v1`

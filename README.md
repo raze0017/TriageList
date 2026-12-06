@@ -119,9 +119,9 @@ Stores job descriptions.
 ## Technology Stack
 
 ### Frontend
-- Next.js (App Router)
+- Angular (Standalone + SSR)
 - Tailwind CSS
-- Framer Motion
+- Lucide Angular
 
 ### Backend
 - Node.js

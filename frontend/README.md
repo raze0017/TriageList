@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# TriageList Frontend
 
-## Getting Started
+Angular 22 application (standalone components, zoneless change detection, `@angular/ssr` with Express 5, and Tailwind CSS v4).
 
-First, run the development server:
+## Scripts
 
 ```bash
+# Development server (port 3000, proxies /api/v1 -> http://localhost:4000)
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+
+# Production browser + SSR build (outputs to dist/frontend/)
+npm run build
+
+# Run production SSR server (port 3000 by default, override via PORT)
+# Note: localhost and 127.0.0.1 are allowed in angular.json; pass extra deployment hosts via NG_ALLOWED_HOSTS
+npm run start:ssr
+
+# Unit tests (Vitest)
+npx ng test --watch=false
+
+# Lint
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Routes
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+- `/` — Public landing page (`Home`) with early access form and repository contributors
+- `/login` — Admin login page (`Login`, protected by `guestGuard` + SSR redirect when signed in)
+- `/admin/dashboard` — Admin dashboard (protected by `authGuard` + SSR redirect)
+- `/admin/upload` — Resume upload workspace placeholder
+- `/admin/profile` — Admin profile page
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Prototype Auth & Backend Proxy
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Prototype login credentials: `admin@example.com` / `123456`
+- Auth endpoints handled by the Angular SSR Express server (`src/server.ts`):
+  - `POST /api/login` — sets `HttpOnly` `auth=true` cookie
+  - `POST /api/logout` — clears `auth` cookie
+  - `GET /api/auth/session` — returns `{ authenticated: boolean }`
+- Backend API requests under `/api/v1` are configured in `proxy.conf.json` to forward to `http://localhost:4000` during `ng serve`, and `src/environments/environment.ts` exposes `apiBaseUrl: '/api/v1'`.
