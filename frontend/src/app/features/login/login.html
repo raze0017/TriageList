@@ -1,0 +1,65 @@
+<div class="min-h-screen flex items-center justify-center bg-[#F8FAFC] px-6">
+  <div
+    class="animate-fade-up w-full max-w-md bg-white p-10 rounded-2xl shadow-sm border border-slate-200"
+    style="animation-duration: 0.4s"
+  >
+    <div class="mb-8">
+      <h1 class="text-2xl font-semibold text-[#0284C7] mb-1">Admin Login</h1>
+      <p class="text-sm text-slate-500">Access the administrative dashboard.</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="handleLogin()" class="space-y-5">
+      <div>
+        <label for="login-email" class="block text-sm font-medium mb-1.5 text-slate-600">
+          Email
+        </label>
+        <input
+          id="login-email"
+          type="email"
+          required
+          autocomplete="email"
+          formControlName="email"
+          placeholder="admin@example.com"
+          class="w-full px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0284C7] focus:border-transparent transition"
+        />
+      </div>
+
+      <div>
+        <label for="login-password" class="block text-sm font-medium mb-1.5 text-slate-600">
+          Password
+        </label>
+        <input
+          id="login-password"
+          type="password"
+          required
+          autocomplete="current-password"
+          formControlName="password"
+          placeholder="••••••••"
+          class="w-full px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0284C7] focus:border-transparent transition"
+        />
+      </div>
+
+      @if (error()) {
+        <p
+          role="alert"
+          class="animate-error-in text-sm text-red-500 bg-red-50 border border-red-100 rounded-lg px-4 py-2.5"
+        >
+          {{ error() }}
+        </p>
+      }
+
+      <button
+        type="submit"
+        [disabled]="loading()"
+        class="w-full py-2.5 rounded-lg bg-[#0284C7] text-white font-medium hover:bg-[#0369A1] active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+      >
+        @if (loading()) {
+          <svg lucideLoaderCircle [size]="16" class="animate-spin" aria-hidden="true"></svg>
+          <span>Signing in…</span>
+        } @else {
+          <span>Sign In</span>
+        }
+      </button>
+    </form>
+  </div>
+</div>
